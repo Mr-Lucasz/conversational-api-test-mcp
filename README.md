@@ -83,11 +83,33 @@ You test an API by talking to your agent. Three pieces make that possible:
 | **Secrets and environments** | `.env.mcp.local` | Base URLs, tokens and passwords. Stays on your machine. | The environment |
 | **The conversation** | Your MCP client | You ask in plain language; the agent calls this server; the server sends the request. | Send, Runner and the Tests tab |
 
+## Install with one prompt
+
+Paste this into your agent — Claude Code, Codex, Cursor, VS Code + Copilot, Windsurf, Gemini CLI, opencode, Claude Desktop:
+
+```text
+Install the conversational-api-test-mcp MCP server in this client by following
+https://raw.githubusercontent.com/Mr-Lucasz/conversational-api-test-mcp/main/skills/install-conversational-api-test-mcp/SKILL.md
+```
+
+The agent checks Node, clones and builds the server, registers it in the right config file for that client (other servers are kept, the old file is saved as `.bak`), installs the usage skill and offers to prepare your project. Then restart the client and say `hi Vander`.
+
+Already use the [skills CLI](https://github.com/vercel-labs/skills)? `npx skills add Mr-Lucasz/conversational-api-test-mcp` installs both skills below; then ask your agent to "install conversational-api-test-mcp".
+
+### Agent skills
+
+The [`skills/`](skills/) folder ships two [Agent Skills](https://agentskills.io) that work in any client that reads `SKILL.md`:
+
+| Skill | What it gives the agent |
+|-------|-------------------------|
+| [`install-conversational-api-test-mcp`](skills/install-conversational-api-test-mcp/SKILL.md) | The setup above, for eight clients, through a dependency-free script (`scripts/register.mjs`) that edits JSON and TOML configs safely. |
+| [`conversational-api-testing`](skills/conversational-api-testing/SKILL.md) | How to drive this server well: cheapest discovery path, flows instead of N calls, imports, Vander reviews, evals, and the rules on secrets and state-changing requests. |
+
 ## Getting started
 
 Requires **Node.js ≥ 20**.
 
-**1. Build the server and register it in your MCP client.**
+**1. Build the server and register it in your MCP client** — or let the [one-prompt install](#install-with-one-prompt) do it.
 
 ```bash
 npm ci

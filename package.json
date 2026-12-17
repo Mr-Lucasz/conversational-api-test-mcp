@@ -30,6 +30,7 @@
   "files": [
     "dist",
     "examples",
+    "skills",
     "README.md",
     "README.pt-BR.md",
     "LICENSE"

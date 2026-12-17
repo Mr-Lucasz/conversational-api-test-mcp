@@ -83,11 +83,33 @@ Você testa uma API conversando com o seu agente. Três peças tornam isso poss�
 | **Segredos e ambientes** | `.env.mcp.local` | URLs base, tokens e senhas. Fica só na sua máquina. | O environment |
 | **A conversa** | Seu cliente MCP | Você pede em linguagem natural; o agente chama este servidor; o servidor envia o request. | O Send, o Runner e a aba Tests |
 
+## Instalar com um prompt
+
+Cole isto no seu agente — Claude Code, Codex, Cursor, VS Code + Copilot, Windsurf, Gemini CLI, opencode, Claude Desktop:
+
+```text
+Instale o servidor MCP conversational-api-test-mcp neste cliente seguindo
+https://raw.githubusercontent.com/Mr-Lucasz/conversational-api-test-mcp/main/skills/install-conversational-api-test-mcp/SKILL.md
+```
+
+O agente confere o Node, clona e compila o servidor, registra no arquivo de configuração certo para aquele cliente (os outros servidores são mantidos, o arquivo antigo fica salvo como `.bak`), instala a skill de uso e se oferece para preparar o seu projeto. Depois é só reiniciar o cliente e dizer `oi Vander`.
+
+Já usa o [skills CLI](https://github.com/vercel-labs/skills)? `npx skills add Mr-Lucasz/conversational-api-test-mcp` instala as duas skills abaixo; depois peça ao agente para "instalar o conversational-api-test-mcp".
+
+### Skills para agentes
+
+A pasta [`skills/`](skills/) traz duas [Agent Skills](https://agentskills.io) que funcionam em qualquer cliente que lê `SKILL.md`:
+
+| Skill | O que ela dá ao agente |
+|-------|------------------------|
+| [`install-conversational-api-test-mcp`](skills/install-conversational-api-test-mcp/SKILL.md) | A instalação acima, para oito clientes, por meio de um script sem dependências (`scripts/register.mjs`) que edita configs JSON e TOML com segurança. |
+| [`conversational-api-testing`](skills/conversational-api-testing/SKILL.md) | Como usar bem este servidor: descoberta mais barata, flows em vez de N chamadas, imports, revisões do Vander, evals e as regras sobre segredos e requests que alteram estado. |
+
 ## Primeiros passos
 
 Requer **Node.js ≥ 20**.
 
-**1. Compile o servidor e registre no seu cliente MCP.**
+**1. Compile o servidor e registre no seu cliente MCP** — ou deixe a [instalação com um prompt](#instalar-com-um-prompt) fazer isso.
 
 ```bash
 npm ci
