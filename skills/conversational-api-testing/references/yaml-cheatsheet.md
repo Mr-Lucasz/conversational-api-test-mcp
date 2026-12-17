@@ -10,6 +10,9 @@ service: shop                      # optional, used to group files
 base_url: "{{BASE_URL}}"           # may include a path prefix: https://host/api/v1
 variables:                         # lowest-priority defaults
   PAGE_SIZE: "20"
+tracing: true                      # W3C traceparent on every request; or { url: "https://apm/trace/{traceId}" }
+roles:                             # other identities, for Vander's BOLA probes
+  bob: Bearer {{BOB_TOKEN}}
 endpoints: [...]
 flows: {...}                       # optional
 evals: {...}                       # optional
@@ -27,6 +30,9 @@ evals: {...}                       # optional
   body:                            # JSON body — OR `form:` (url-encoded), never both
     sku: ABC-1
     qty: 2
+  body_schema: openapi.yaml#/components/schemas/NewOrder   # or inline; feeds Vander's boundary/enum/format probes
+  allow_roles: [support]           # roles allowed to read this object: not BOLA-probed
+  mock: { status: 201, body: { id: ord_1, status: pending } }   # used by the `mock` command; path params fill the body
   auth: Bearer {{TOKEN}}           # sets Authorization — OR `digest_auth: { username, password }`
   auth_dependency: login           # run `login` first if its captures are missing, again after a 401
   auth_retry_on_401: true          # default true
@@ -38,6 +44,8 @@ evals: {...}                       # optional
     maxDurationMs: 1500
     checks:
       - { path: $.status, equals: pending }
+    schema: openapi.yaml#/components/schemas/Order   # or inline JSON Schema (OpenAPI 3.0/3.1 ok)
+    snapshot: order                # .mcp/snapshots/order.json; or { name, mode: values, ignore: [$.requestId] }
   sse: { textPath: $.delta.text }  # only for text/event-stream with an unusual delta path
 ```
 
@@ -108,6 +116,11 @@ Each check reads the value at `path` (JSONPath), or the whole body as text when 
 | `subsetOf` | every value at `path` also appears at this other JSONPath (citations ⊆ sources) |
 
 Unknown operators are a validation error, never a silent pass.
+
+## Schema and snapshot asserts
+
+- `schema` validates the whole JSON body. A failure names the path and rule, e.g. `schema: /customer must have required property 'name'`. An OpenAPI import fills it in.
+- `snapshot` records the body on the first run. `mode: shape` (default) compares keys and types; `mode: values` compares values too, masking UUIDs, dates, JWTs and long hex ids; `ignore` drops JSONPaths. Accept an intended change with `run --update-snapshots` or `MCP_UPDATE_SNAPSHOTS=1`.
 
 ## Evals (LLM / RAG / search)
 
